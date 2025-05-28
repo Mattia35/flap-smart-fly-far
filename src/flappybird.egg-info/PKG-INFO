@@ -1,0 +1,15 @@
+Metadata-Version: 2.4
+Name: flappybird
+Version: 1.0.0
+Summary: Flappy Bird in Pygame
+Author-email: Sourabh Verma <email@sourabh.dev>
+Requires-Python: <4,>=3.9
+License-File: LICENSE
+Requires-Dist: pygame==2.4.0
+Provides-Extra: dev
+Requires-Dist: pygbag==0.7.1; extra == "dev"
+Requires-Dist: black>=22.1.0; extra == "dev"
+Requires-Dist: pre-commit>=2.18.1; extra == "dev"
+Requires-Dist: flake8>=4.0.1; extra == "dev"
+Requires-Dist: isort>=5.10.1; extra == "dev"
+Dynamic: license-file
