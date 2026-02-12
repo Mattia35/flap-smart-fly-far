@@ -1,39 +1,111 @@
-[FlapPyBird](https://sourabhv.github.io/FlapPyBird)
-===============
+Flap Smart Fly Far 🐦🤖
 
-A Flappy Bird Clone made using [python-pygame][pygame]
+AI Edition
 
-> If you are in interested in the old one-file code for the game, you can [find it here][one-file-game]
+Flap Smart Fly Far is an academic machine learning project focused on the development of an autonomous agent capable of playing Flappy Bird using Reinforcement Learning combined with Computer Vision.
 
-[pygame]: http://www.pygame.org
-[one-file-game]: https://github.com/sourabhv/FlapPyBird/blob/038359dc6122f8d851e816ddb3e7d28229d585e5/flappy.py
+The agent learns directly from raw visual input, extracting meaningful features from game frames through an object detection model and using them to make real-time decisions via a Deep Q-Network (DQN). Despite the simplicity of the game environment, the project serves as a solid benchmark for perception-driven decision-making systems.
 
+Project Overview
 
-Setup (as tested on MacOS)
----------------------------
+The project integrates two main components:
+	•	Computer Vision (CV) for object detection
+	•	Reinforcement Learning (RL) for decision making
 
-1. Install Python 3 from [here](https://www.python.org/download/releases/) (or use brew/apt/pyenv)
+The system processes each game frame, detects relevant objects (bird and pipes), builds a compact state representation, and selects the optimal action (flap or do nothing) to maximize the long-term reward.
 
-2. Run `make init` (this will install pip packages, use virtualenv or something similar if you don't want to install globally)
+The final trained agent is able to consistently achieve scores above 100 pipes, demonstrating effective learning and policy convergence.
 
-3. Run `make` to run the game. Run `DEBUG=True make` to see rects and coords
+Environment
+	•	Game: Flappy Bird
+	•	Framework: FlapPyBird￼ (customized)
+	•	Graphics: Pygame
 
-4. Use <kbd>&uarr;</kbd> or <kbd>Space</kbd> key to play and <kbd>Esc</kbd> to close the game.
+The environment was modified to:
+	•	Remove start/end screens
+	•	Automatically restart after each failure
+	•	Allow uninterrupted training loops
+	•	Provide access to raw game frames for perception
 
-5. Optionally run `make web` to run the game in the browser (`pygbag`).
+Computer Vision Module
 
-Notable forks
--------------
-- [FlapPyBlink Blink to control the bird](https://github.com/sero583/FlappyBlink)
-- [FlappyBird Fury Mode](https://github.com/Cc618/FlapPyBird)
-- [FlappyBird Model Predictive Control](https://github.com/philzook58/FlapPyBird-MPC)
-- [FlappyBird OpenFrameworks Port](https://github.com/TheLogicMaster/ofFlappyBird)
-- [FlappyBird On Quantum Computing](https://github.com/WingCode/QuFlapPyBird)
+To avoid feeding high-dimensional raw pixels directly into the RL agent, the project employs an object detection pipeline.
 
-Made something awesome from FlapPyBird? Add it to the list :)
+Object Detection Model
+	•	Architecture: SSD300
+	•	Backbone: VGG16 (pre-trained on ImageNet)
+	•	Framework: PyTorch
+	•	Post-processing: Non-Maximum Suppression (NMS)
 
+The model detects:
+	•	The bird
+	•	The upper and lower pipes
 
-Demo
-----------
+Each frame is:
+	•	Captured directly from the game surface
+	•	Resized to 300×300
+	•	Normalized and converted to tensors
 
-https://user-images.githubusercontent.com/2307626/130682424-9254b32d-efe0-406e-a6ea-3fb625a2df5e.mp4
+The output consists of bounding boxes, class labels, and confidence scores, which are used to build the state representation for the RL agent.
+
+Dataset
+	•	Total images: 2995
+	•	Annotation tool: Roboflow
+
+Dataset split:
+	•	80% Training
+	•	10% Validation
+	•	10% Test
+
+The dataset includes:
+	•	Day and night backgrounds
+	•	Different bird and pipe colors
+	•	All possible in-game scenarios
+
+No artificial augmentation was applied, as transformations like flips or rotations would generate unrealistic game states.
+
+CV Training Results
+	•	Epochs: 120
+	•	Batch size: 8
+	•	Loss: MultiBoxLoss
+	•	mAP: ≈ 1.0
+
+The model converges quickly, with stable training and validation loss and excellent generalization.
+
+Reinforcement Learning Module
+
+Learning Algorithm
+	•	Algorithm: Deep Q-Network (DQN)
+	•	Action space:
+	•	0 → Do nothing
+	•	1 → Flap
+
+Network Architecture
+	•	Input: State vector derived from object detection
+	•	Hidden layers: 2 fully connected layers (128 neurons, ReLU)
+	•	Output: Q-values for each action
+
+Two networks are used:
+	•	Main Q-network
+	•	Target network (periodically synchronized)
+
+Training Setup
+	•	Replay buffer size: 50,000
+	•	Batch size: 32 / 64
+	•	Learning rate: 5e-4
+	•	Discount factor (γ): 0.99
+	•	Epsilon-greedy exploration:
+	•	ε starts at 1.0
+	•	Decays to 0.01
+	•	Target network update: every 350 steps
+	•	Optimizer: Adam
+	•	Loss function: Smooth L1 Loss
+
+Results
+	•	Initial episodes show unstable rewards and low scores
+	•	Performance steadily improves with training
+	•	Final policy achieves scores above 100 pipes
+	•	Behavior remains robust despite inherent RL variability
+
+These results confirm the effectiveness of combining RL + CV for visually driven control tasks.
+
