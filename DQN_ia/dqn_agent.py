@@ -7,7 +7,7 @@ import torch.nn.functional as F
 import torch.optim as optim
 
 class DQNAgent:
-    def __init__(self, state_dim, action_dim, gamma=0.99, lr=1e-3, epsilon=1.0, epsilon_decay=0.995, epsilon_min=0.01, target_update_freq=20):
+    def __init__(self, state_dim, action_dim, gamma=0.99, lr=5e-4, epsilon=1.0, epsilon_decay=0.995, epsilon_min=0.01, target_update_freq=350):
         self.state_dim = state_dim
         self.action_dim = action_dim
         self.gamma = gamma
@@ -45,7 +45,10 @@ class DQNAgent:
         Con una certa probabilità (epsilon) fa un'azione casuale (esplora)
         """
         if np.random.rand() < self.epsilon:
-            return random.randrange(self.action_dim)
+            if np.random.rand() < 0.13:
+                return 1  # Flap
+            else:
+                return 0  # No flap
 
         """ 
         Altrimenti passa lo stato alla rete neurale per ottenere i valori Q. Per farlo lo rende una batch (lista di stati, 
@@ -122,7 +125,8 @@ class DQNAgent:
         F.mse_loss è la Mean Squared Error (errore quadratico medio): misura quanto sbaglia la rete nelle sue stime 
         di Q(s, a) rispetto ai valori target.
         """
-        loss = F.mse_loss(current_q, target_q)
+        loss = F.smooth_l1_loss(current_q, target_q)
+        #print(f"Loss: {loss.item()}")
 
         """
         Ottimizza la rete neurale Q utilizzando l'ottimizzatore Adam. Prima azzera i gradienti accumulati,
